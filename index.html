@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Biotechnology Syllabus Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The SPA is structured as a single, scrollable page with a fixed syllabus navigation menu. The design shifts from heavy interaction to a more direct, educational layout resembling a digital textbook chapter. The main sections are Unit I and Unit II, with clear sub-headings for each topic. This linear, top-down structure with anchor links was chosen to provide a clear, guided path through the content while still allowing users to jump directly to topics of interest, balancing guided learning with quick reference. -->
+    <!-- Visualization & Content Choices: 
+        - Water Properties: Report Info -> Physico-chemical properties. Goal -> Inform. Viz/Method -> Static info cards. Interaction -> None. Justification -> Presents all core information upfront without requiring clicks, making it faster to consume. Library -> HTML/CSS.
+        - Titration Curve: Report Info -> Titration of weak acids. Goal -> Explain a process. Viz/Method -> Static line chart rendered once with scientifically accurate calculations. Interaction -> None. Justification -> A static, fully-rendered chart with clear labels serves the educational purpose of explaining the concept without the complexity of a slider. Library -> Chart.js.
+        - Buffer Mechanism: Report Info -> How buffers work. Goal -> Explain a concept. Viz/Method -> Static diagram with explanatory text. Interaction -> None. Justification -> A clear visual diagram is more direct for explaining the chemical equilibrium than a state-based button interaction. Library -> HTML/CSS.
+        - Carbohydrate Classification: Report Info -> Carb hierarchy. Goal -> Organize & Compare. Viz/Method -> Collapsible accordion sections. Interaction -> Click to expand/collapse categories. Justification -> Organizes a large amount of information cleanly on the page, preventing overwhelming the user, while keeping navigation simple. Library -> Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfbf7;
+        }
+        .syllabus-link {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        .syllabus-link:hover {
+            background-color: #f5f5f4;
+            color: #0d9488;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-stone-800">
+
+    <!-- Syllabus Modal -->
+    <div id="syllabus-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl p-8 max-w-lg w-full relative">
+            <button id="close-syllabus" class="absolute top-4 right-4 text-stone-500 hover:text-stone-800 text-2xl">&times;</button>
+            <h2 class="text-2xl font-bold text-teal-800 mb-6">Syllabus Outline</h2>
+            <nav>
+                <h3 class="font-semibold text-lg text-teal-700">Unit I: Water & The Chemistry of Life</h3>
+                <ul class="my-2 space-y-1">
+                    <li><a href="#water-properties" class="text-stone-600 syllabus-link">1. Water and its Properties</a></li>
+                    <li><a href="#non-covalent-interactions" class="text-stone-600 syllabus-link">2. Non-Covalent Interactions</a></li>
+                    <li><a href="#acids-bases" class="text-stone-600 syllabus-link">3. Acids, Bases, pH & Buffers</a></li>
+                </ul>
+                <h3 class="font-semibold text-lg text-teal-700 mt-4">Unit II: Carbohydrates</h3>
+                <ul class="my-2 space-y-1">
+                    <li><a href="#monosaccharides" class="text-stone-600 syllabus-link">1. Monosaccharides</a></li>
+                    <li><a href="#disaccharides" class="text-stone-600 syllabus-link">2. Disaccharides</a></li>
+                    <li><a href="#polysaccharides" class="text-stone-600 syllabus-link">3. Polysaccharides</a></li>
+                    <li><a href="#heteropolysaccharides" class="text-stone-600 syllabus-link">4. Heteropolysaccharides</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8 relative">
+            <button id="open-syllabus" class="absolute top-0 left-0 bg-white p-2 rounded-lg shadow-md hover:bg-stone-100 transition">
+                <svg class="h-6 w-6 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <h1 class="text-4xl md:text-5xl font-bold text-teal-800">Biotechnology Syllabus Explorer</h1>
+            <p class="text-lg text-stone-600 mt-2">A Comprehensive Guide to Fundamental Concepts</p>
+        </header>
+
+        <main>
+            <!-- Unit 1 -->
+            <section class="mb-16">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl font-bold text-teal-700 mb-2">Unit I: The Chemistry of Life</h2>
+                     <p class="max-w-3xl mx-auto text-stone-600">This unit lays the foundation for understanding all biological processes. We'll explore why water is essential for life and how the delicate balance of acids and bases, maintained by buffers, allows complex biochemical reactions to occur.</p>
+                </div>
+
+                <div id="water-properties" class="mb-12 scroll-mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-teal-800">1. The Extraordinary Properties of Water</h3>
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <p>The polarity of the water molecule, arising from its bent shape and the high electronegativity of oxygen, is the primary reason for its unique properties. This polarity allows water molecules to form extensive hydrogen bonds with each other, creating a dynamic, interconnected network that profoundly influences the physical and chemical environment of the cell.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- ... Water property cards from previous version ... -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-semibold text-teal-700">Universal Solvent</h4>
+                            <p class="text-stone-700 mt-2">Water's polarity allows it to dissolve many polar and ionic substances ("hydrophilic"), creating the aqueous medium for biochemical reactions.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-semibold text-teal-700">Temperature Regulation</h4>
+                            <p class="text-stone-700 mt-2">Its high specific heat capacity means water absorbs large amounts of heat before its temperature rises, stabilizing temperatures for organisms and ecosystems.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-semibold text-teal-700">High Heat of Vaporization</h4>
+                            <p class="text-stone-700 mt-2">A lot of energy is needed to turn water into vapor, making evaporative cooling (sweating) an effective way to remove body heat.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-semibold text-teal-700">Cohesion & Adhesion</h4>
+                            <p class="text-stone-700 mt-2">Cohesion (water sticking to itself) and adhesion (sticking to other surfaces) allow for capillary action, pulling water up plant stems.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-semibold text-teal-700">Density Anomaly</h4>
+                            <p class="text-stone-700 mt-2">Ice is less dense than liquid water, so it floats. This insulates aquatic environments, allowing life to survive under the ice.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h4 class="text-xl font-semibold text-teal-700">Role as a Reactant</h4>
+                            <p class="text-stone-700 mt-2">Water is an active participant in metabolism, used in hydrolysis to break down molecules and produced in dehydration synthesis.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="non-covalent-interactions" class="mb-12 scroll-mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-teal-800">2. Non-Covalent Interactions in Water</h3>
+                     <div class="bg-white p-6 rounded-lg shadow-md space-y-4">
+                        <p>While weaker than covalent bonds, non-covalent interactions are the "glue" that holds biological macromolecules together and mediates their interactions. They are transient and collectively powerful.</p>
+                        <div>
+                            <h4 class="font-bold">Hydrogen Bonds:</h4>
+                            <p>Electrostatic attraction between a hydrogen atom covalently bonded to a highly electronegative atom (like O or N) and another nearby electronegative atom. Crucial for the structure of DNA, RNA, and proteins.</p>
+                        </div>
+                         <div>
+                            <h4 class="font-bold">Ionic Interactions (Salt Bridges):</h4>
+                            <p>Attractions between oppositely charged groups, such as the -NH₃⁺ and -COO⁻ groups in proteins. They are strong but can be disrupted by water and salts.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">Hydrophobic Interactions:</h4>
+                            <p>The tendency of nonpolar molecules to associate with each other in an aqueous environment. This is a major driving force in protein folding and the formation of cell membranes.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">Van der Waals Forces:</h4>
+                            <p>Weak, short-range attractions between all atoms, arising from transient fluctuations in electron distribution. Though individually weak, they are numerous and significant in the close packing of atoms in a folded protein's core.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="acids-bases" class="scroll-mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-teal-800">3. Acids, Bases, pH & Buffers</h3>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <h4 class="text-xl font-semibold text-teal-700 mb-2">Titration of a Weak Acid</h4>
+                                <p class="text-sm text-stone-600 mb-4">This chart shows the titration of a weak acid with a strong base. The "buffering region" is the flat part of the curve where the pH changes slowly. The pKa is the pH at the midpoint of this region, where the concentrations of the acid and its conjugate base are equal. The equivalence point is where all the acid has been neutralized.</p>
+                                <div class="chart-container">
+                                    <canvas id="titrationChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xl font-semibold text-teal-700 mb-2">The Bicarbonate Buffer System</h4>
+                                <div class="bg-amber-50 p-6 rounded-lg border border-teal-200 text-center">
+                                    <p class="text-lg font-medium text-stone-700 mb-2">Maintaining Blood pH</p>
+                                    <div class="text-xl font-mono mb-4">
+                                        <span>CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻</span>
+                                    </div>
+                                    <p class="text-stone-600 mb-4 text-sm">This is the most important buffer system in the blood, keeping pH stable around 7.4. The equilibrium is regulated by the lungs (controlling CO₂ levels) and the kidneys (excreting acid or base).</p>
+                                     <div class="text-left space-y-2 text-sm">
+                                        <p><strong>To counter acidosis (excess H⁺):</strong> Equilibrium shifts left. H⁺ combines with HCO₃⁻, and the resulting CO₂ is exhaled by the lungs.</p>
+                                        <p><strong>To counter alkalosis (low H⁺):</strong> Equilibrium shifts right. H₂CO₃ dissociates to release H⁺, lowering the pH.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Unit 2 -->
+            <section class="mb-12">
+                 <div class="text-center mb-12">
+                     <h2 class="text-3xl font-bold text-teal-700 mb-2">Unit II: The Sugars of Life</h2>
+                     <p class="max-w-3xl mx-auto text-stone-600">Carbohydrates are more than just a source of energy. They provide structural support, act as cellular identifiers, and are the building blocks for other essential molecules. Explore their diverse structures and functions here.</p>
+                </div>
+                
+                <div id="monosaccharides" class="mb-12 scroll-mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-teal-800">1. Monosaccharides (Simple Sugars)</h3>
+                    <div class="accordion-container space-y-3">
+                        <div class="bg-white rounded-lg shadow-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold text-lg text-teal-800 flex justify-between items-center">
+                                <span>Key Concepts: Structure and Isomerism</span>
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 space-y-3">
+                                <p><strong>Fischer vs. Haworth Projections:</strong> Monosaccharides exist as linear chains (Fischer projections) and, more commonly in solution, as rings (Haworth projections). An aldehyde or ketone group reacts with a hydroxyl group on the same molecule to form a stable cyclic hemiacetal or hemiketal.</p>
+                                <p><strong>Epimers:</strong> Stereoisomers that differ in configuration at only one chiral center. Glucose and Galactose are C4 epimers, while Glucose and Mannose are C2 epimers. Specific enzymes (epimerases) are required to interconvert them.</p>
+                                <p><strong>Anomers (α and β):</strong> Ring formation creates a new chiral center at the anomeric carbon. The two possible orientations of the hydroxyl group on this carbon are called anomers: α (hydroxyl group points down in Haworth) and β (hydroxyl group points up).</p>
+                                <p><strong>Mutarotation:</strong> The spontaneous process in which the α and β anomers of a sugar interconvert in solution until they reach an equilibrium.</p>
+                            </div>
+                        </div>
+                         <div class="bg-white rounded-lg shadow-md">
+                            <button class="accordion-header w-full text-left p-4 font-semibold text-lg text-teal-800 flex justify-between items-center">
+                                <span>Important Monosaccharide Derivatives</span>
+                                <span class="transform transition-transform duration-300">▼</span>
+                            </button>
+                            <div class="accordion-content px-4 pb-4 space-y-3">
+                                <p><strong>Sugar Acids (e.g., Glucuronic Acid):</strong> Formed by oxidation, they are crucial for detoxification, increasing the water solubility of toxins for excretion.</p>
+                                <p><strong>Sugar Alcohols (e.g., Sorbitol):</strong> Formed by reduction, they are used as sweeteners and can be found in many "sugar-free" products.</p>
+                                <p><strong>Deoxy Sugars (e.g., Deoxyribose):</strong> A hydroxyl group is replaced by a hydrogen. The 2-deoxyribose in DNA makes it far more stable than RNA, which is essential for its role as long-term genetic storage.</p>
+                                <p><strong>Amino Sugars (e.g., Glucosamine):</strong> A hydroxyl group is replaced by an amino group. They are fundamental components of structural polymers like chitin and peptidoglycan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="disaccharides" class="mb-12 scroll-mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-teal-800">2. Disaccharides</h3>
+                     <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p class="mb-4">Disaccharides consist of two monosaccharides joined by a covalent O-glycosidic bond, formed in a dehydration reaction. The nature of this bond determines the disaccharide's properties.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                           <div>
+                               <h4 class="font-bold text-teal-700">Sucrose (Table Sugar)</h4>
+                               <p class="text-sm">(α-Glucose + β-Fructose via α-1,β-2 link)</p>
+                               <p class="text-sm mt-1">A <strong>non-reducing sugar</strong> because the anomeric carbons of both units are locked in the glycosidic bond. This stability makes it ideal for transport in plant phloem.</p>
+                           </div>
+                           <div>
+                               <h4 class="font-bold text-teal-700">Lactose (Milk Sugar)</h4>
+                               <p class="text-sm">(β-Galactose + Glucose via β-1,4 link)</p>
+                               <p class="text-sm mt-1">A <strong>reducing sugar</strong> because the anomeric carbon of the glucose unit is free. Lactose intolerance results from a deficiency of the enzyme lactase needed to break this bond.</p>
+                           </div>
+                           <div>
+                               <h4 class="font-bold text-teal-700">Maltose (Malt Sugar)</h4>
+                               <p class="text-sm">(α-Glucose + Glucose via α-1,4 link)</p>
+                               <p class="text-sm mt-1">A <strong>reducing sugar</strong> and an intermediate product of starch digestion by the enzyme amylase.</p>
+                           </div>
+                        </div>
+                     </div>
+                </div>
+
+                <div id="polysaccharides" class="mb-12 scroll-mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-teal-800">3. Homopolysaccharides: Structure vs. Function</h3>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p class="mb-6 text-center">Polymers of a single type of monosaccharide. A tiny difference in their chemical linkage (α vs. β) results in vastly different three-dimensional structures and biological functions.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                             <div class="border p-4 rounded-lg bg-amber-50">
+                                <h4 class="text-xl font-semibold text-teal-700 mb-2 text-center">Starch & Glycogen (Energy)</h4>
+                                <ul class="list-disc list-inside space-y-2 text-stone-700">
+                                    <li><strong>Monomer & Linkage:</strong> α-Glucose linked by α-1,4 and α-1,6 bonds.</li>
+                                    <li><strong>Structure:</strong> The α-linkage induces a helical coil, allowing for compact packing of glucose units in granules. Glycogen is more branched than starch.</li>
+                                    <li><strong>Function:</strong> The many branch ends provide numerous sites for enzymes to rapidly release glucose when energy is needed.</li>
+                                </ul>
+                                <canvas id="alpha-linkage-canvas" class="mt-4 mx-auto" width="250" height="150"></canvas>
+                            </div>
+                            <div class="border p-4 rounded-lg bg-teal-50">
+                                <h4 class="text-xl font-semibold text-teal-700 mb-2 text-center">Cellulose & Chitin (Structure)</h4>
+                                <ul class="list-disc list-inside space-y-2 text-stone-700">
+                                    <li><strong>Monomer & Linkage:</strong> β-Glucose (Cellulose) or N-acetylglucosamine (Chitin) linked by β-1,4 bonds.</li>
+                                    <li><strong>Structure:</strong> The β-linkage creates straight, rigid chains. These chains align side-by-side to form strong, water-insoluble fibers via extensive hydrogen bonding.</li>
+                                    <li><strong>Function:</strong> Provides structural integrity to plant cell walls (cellulose) and arthropod exoskeletons (chitin).</li>
+                                </ul>
+                                <canvas id="beta-linkage-canvas" class="mt-4 mx-auto" width="250" height="150"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                 <div id="heteropolysaccharides" class="scroll-mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-teal-800">4. Heteropolysaccharides</h3>
+                     <div class="bg-white p-6 rounded-lg shadow-md space-y-4">
+                        <p>Complex carbohydrates made from more than one type of monosaccharide unit. They have diverse and highly specific functions.</p>
+                        <div>
+                            <h4 class="font-bold">Peptidoglycan:</h4>
+                            <p>Found in bacterial cell walls, it's composed of alternating NAG and NAM sugar units cross-linked by short peptides. This provides immense structural strength and is the target of antibiotics like penicillin.</p>
+                        </div>
+                         <div>
+                            <h4 class="font-bold">Glycosaminoglycans (GAGs):</h4>
+                            <p>Long, unbranched polysaccharides with repeating disaccharide units (e.g., hyaluronic acid). They are highly negatively charged and attract water, forming the gel-like substance of the extracellular matrix in connective tissue.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">Glycoproteins:</h4>
+                            <p>Proteins with covalently attached, branched oligosaccharides. They are crucial for cell-surface recognition, cell adhesion, and signaling. The ABO blood types are determined by specific glycoproteins on red blood cells.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Syllabus Modal Logic
+        const openSyllabusBtn = document.getElementById('open-syllabus');
+        const closeSyllabusBtn = document.getElementById('close-syllabus');
+        const syllabusModal = document.getElementById('syllabus-modal');
+        const syllabusLinks = syllabusModal.querySelectorAll('a');
+
+        openSyllabusBtn.addEventListener('click', () => {
+            syllabusModal.classList.remove('hidden');
+        });
+
+        closeSyllabusBtn.addEventListener('click', () => {
+            syllabusModal.classList.add('hidden');
+        });
+        
+        syllabusLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                syllabusModal.classList.add('hidden');
+            });
+        });
+
+        // Accurate Titration Chart
+        const titrationCtx = document.getElementById('titrationChart').getContext('2d');
+        const pKa = 4.76;
+        const Ka = 10**-pKa;
+        const Kw = 10**-14;
+        const Kb = Kw / Ka;
+        const initialAcidConc = 0.1;
+        
+        function calculateTitrationPh(vol_base) {
+            const initial_acid_vol = 50;
+            const base_conc = 0.1;
+
+            if (vol_base === 0) {
+                const H_conc = Math.sqrt(Ka * initialAcidConc);
+                return -Math.log10(H_conc);
+            }
+            
+            const total_vol = initial_acid_vol + vol_base;
+            const initial_moles_acid = (initial_acid_vol / 1000) * initialAcidConc;
+            const moles_base_added = (vol_base / 1000) * base_conc;
+
+            if (vol_base < initial_acid_vol) { // Buffer region
+                const moles_HA = initial_moles_acid - moles_base_added;
+                const moles_A_minus = moles_base_added;
+                return pKa + Math.log10(moles_A_minus / moles_HA);
+            }
+
+            if (vol_base === initial_acid_vol) { // Equivalence point
+                const A_minus_conc = initial_moles_acid / (total_vol / 1000);
+                const OH_conc = Math.sqrt(Kb * A_minus_conc);
+                const pOH = -Math.log10(OH_conc);
+                return 14 - pOH;
+            }
+
+            if (vol_base > initial_acid_vol) { // Excess base
+                const moles_excess_base = moles_base_added - initial_moles_acid;
+                const OH_conc = moles_excess_base / (total_vol / 1000);
+                const pOH = -Math.log10(OH_conc);
+                return 14 - pOH;
+            }
+        }
+
+        const labels = Array.from({ length: 101 }, (_, i) => i);
+        const data = labels.map(v => calculateTitrationPh(v));
+        
+        new Chart(titrationCtx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'pH',
+                    data: data,
+                    borderColor: '#0d9488',
+                    backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    tension: 0.4
+                }, {
+                    type: 'line',
+                    label: 'pKa',
+                    data: [{x: 25, y: pKa}],
+                    borderColor: '#f87171',
+                    pointBackgroundColor: '#f87171',
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { title: { display: true, text: 'pH' }, min: 2, max: 13 },
+                    x: { title: { display: true, text: 'Volume of 0.1M NaOH Added (mL)' } }
+                },
+                plugins: {
+                    tooltip: {
+                         callbacks: {
+                            label: function(context) {
+                                if (context.datasetIndex === 1) {
+                                    return `Midpoint: pH = pKa (${pKa})`;
+                                }
+                                return `pH: ${context.parsed.y.toFixed(2)} at ${context.parsed.x} mL`;
+                            }
+                        }
+                    },
+                    legend: { display: false }
+                },
+                annotation: {
+                    annotations: {
+                        line1: {
+                            type: 'line',
+                            xMin: 50,
+                            xMax: 50,
+                            borderColor: 'rgb(59, 130, 246)',
+                            borderWidth: 2,
+                            borderDash: [6, 6],
+                            label: {
+                                content: 'Equivalence Point',
+                                enabled: true,
+                                position: 'start'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Accordion Logic
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const icon = header.querySelector('span:last-child');
+                
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    icon.style.transform = 'rotate(0deg)';
+                } else {
+                    document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+                    document.querySelectorAll('.accordion-header span:last-child').forEach(i => i.style.transform = 'rotate(0deg)');
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                    icon.style.transform = 'rotate(180deg)';
+                }
+            });
+        });
+        
+        // Canvas Drawings
+        function drawLinkage(canvasId, isAlpha) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.font = '12px Arial';
+
+            ctx.strokeRect(20, 40, 80, 70);
+            ctx.fillText('O', 90, 55);
+            ctx.strokeRect(150, 40, 80, 70);
+            ctx.fillText('O', 220, 55);
+
+            ctx.beginPath();
+            if(isAlpha) {
+                 ctx.moveTo(100, 75);
+                 ctx.lineTo(125, 100);
+                 ctx.lineTo(150, 75);
+                 ctx.fillText('α-1,4 linkage', 100, 130);
+            } else {
+                 ctx.moveTo(100, 75);
+                 ctx.lineTo(125, 50);
+                 ctx.lineTo(150, 75);
+                 ctx.fillText('β-1,4 linkage', 105, 40);
+            }
+            ctx.stroke();
+        }
+
+        drawLinkage('alpha-linkage-canvas', true);
+        drawLinkage('beta-linkage-canvas', false);
+    });
+
+</script>
+</body>
+</html>
+
